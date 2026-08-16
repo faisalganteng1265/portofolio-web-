@@ -71,43 +71,6 @@ export default function ScrollHero() {
         </div>
 
         <div
-          className="absolute right-5 top-[71svh] z-20 hidden md:block md:right-8"
-          style={{ opacity: 1 - exitProgress }}
-        >
-          <p
-            className="mb-2 text-[10px] font-black uppercase tracking-[0.04em]"
-            style={{ color: `rgba(42,26,14,${1 - darkProgress})` }}
-          >
-            Next Project
-          </p>
-          <div
-            className="h-60 w-32 overflow-hidden rounded-tl-[24px] border bg-white/35 p-4"
-            style={{
-              borderColor: `rgba(42,26,14,${0.58 - darkProgress * 0.45})`,
-              opacity: 1 - darkProgress,
-            }}
-          >
-            <div className="relative h-14 border-b border-[#2a1a0e]/45">
-              <Image
-                src="/assets/borobudur-java.jpg"
-                alt=""
-                fill
-                sizes="128px"
-                className="object-cover opacity-65 grayscale"
-              />
-            </div>
-            <p className="mt-10 border-b border-[#2a1a0e]/45 pb-2 text-center text-[10px] font-black uppercase text-[#2a1a0e]/70">
-              Portfolio
-            </p>
-            <p className="mt-10 text-center text-[10px] font-black uppercase leading-tight text-[#2a1a0e]/60">
-              Frontend
-              <br />
-              Indonesia
-            </p>
-          </div>
-        </div>
-
-        <div
           className="pointer-events-none absolute left-1/2 top-7 z-20 text-3xl font-black leading-none md:top-9 md:text-4xl"
           style={{
             color: topLogoColor,
