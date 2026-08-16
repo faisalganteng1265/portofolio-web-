@@ -1,149 +1,204 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { projectList as projects } from "../data/projects";
+import { projectList as projects, type Project } from "../data/projects";
 
-// ── layout constants ─────────────────────────────────────────────────────────
-const CARD_W   = 440;  // px  — landscape untuk screenshot landing page
-const CARD_H   = 275;  // px
-const CARD_GAP = 32;   // px gap between cards
-const STEP     = CARD_W + CARD_GAP;
-const PAD_L    = 80;
-const PAD_R    = 320;
+// dua baris marquee — dibagi rata dari daftar proyek
+const HALF  = Math.ceil(projects.length / 2);
+const ROW_A = projects.slice(0, HALF);
+const ROW_B = projects.slice(HALF);
 
-// Y offset per card (vh from top) — zigzag atas-bawah dengan variasi
-const Y_VH = [8, 42, 12, 46, 6, 38,  8, 48, 10, 40,  4, 44, 8, 42];
+const PANEL_W = 300; // px — lebar teks yang muncul di sebelah kanan gambar aktif
 
+// ── satu unit di dalam marquee: gambar + teks yang nempel & buka di sebelahnya ──
+function MarqueeCard({
+  project,
+  cardKey,
+  activeKey,
+  onEnter,
+  onLeave,
+}: {
+  project: Project;
+  cardKey: string;
+  activeKey: string | null;
+  onEnter: (key: string, p: Project) => void;
+  onLeave: () => void;
+}) {
+  const isActive = activeKey === cardKey;
+  const isDimmed = activeKey !== null && !isActive;
+  const stack = project.tags.includes("Web3")
+    ? "Web3"
+    : project.tags.includes("Web2")
+      ? "Web2"
+      : "Project";
+  const isWeb3 = stack === "Web3";
+
+  return (
+    <div className="flex shrink-0 items-stretch">
+      <div
+        onMouseEnter={() => onEnter(cardKey, project)}
+        onMouseLeave={onLeave}
+        className="relative shrink-0 overflow-hidden border transition-[opacity,border-color] duration-300"
+        style={{
+          width: 360,
+          height: 232,
+          borderColor: isActive ? "#d6a44b8c" : "rgba(247,239,224,0.1)",
+          opacity: isDimmed ? 0.32 : 1,
+        }}
+      >
+        <Image
+          src={project.image}
+          alt={project.title}
+          fill
+          sizes="360px"
+          quality={45}
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#100d0a]/75 via-transparent to-transparent" />
+        <span className="absolute left-2.5 top-2.5 border border-[#d6a44b]/35 bg-[#100d0a]/70 px-2 py-1 text-[8px] font-black uppercase tracking-[0.16em] text-[#d6a44b]">
+          {project.num}
+        </span>
+        <span
+          className="absolute right-2.5 top-2.5 border px-2 py-1 text-[8px] font-black uppercase tracking-[0.16em]"
+          style={{
+            borderColor: isWeb3 ? "#d6a44b55" : "#a7352255",
+            background: isWeb3 ? "#d6a44b18" : "#a7352218",
+            color: isWeb3 ? "#d6a44b" : "#a73522",
+          }}
+        >
+          {stack}
+        </span>
+        {project.href && (
+          <a
+            href={project.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Lihat project ${project.title}`}
+            onFocus={() => onEnter(cardKey, project)}
+            onBlur={onLeave}
+            className="absolute inset-0"
+          />
+        )}
+      </div>
+
+      {/* ── teks yang buka ke samping, dorong kartu berikutnya ── */}
+      <div
+        className="overflow-hidden transition-[width,opacity] duration-[420ms] ease-out"
+        style={{
+          width: isActive ? PANEL_W : 0,
+          opacity: isActive ? 1 : 0,
+          height: 232,
+        }}
+      >
+        <div
+          className="flex h-full flex-col justify-center pl-6 pr-2"
+          style={{ width: PANEL_W }}
+        >
+          <p className="text-[9px] font-black uppercase tracking-[0.22em] text-[#a73522]">
+            {project.num} · {project.type}
+          </p>
+          <h3 className="mt-2 text-xl font-black leading-[1.08] text-[#fff7ea]">
+            {project.title}
+          </h3>
+          <p className="mt-2 line-clamp-3 max-w-[30ch] text-xs font-medium leading-5 text-[#a2937d]">
+            {project.description}
+          </p>
+          {project.href && (
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex w-fit items-center gap-2 border border-[#d6a44b]/40 px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.18em] text-[#d6a44b] transition-colors hover:bg-[#d6a44b]/10"
+            >
+              Lihat Project <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── satu baris marquee (loop tanpa henti, berhenti saat ada kartu di-hover) ──
+function MarqueeRow({
+  items,
+  rowId,
+  reverse,
+  activeKey,
+  onEnter,
+  onLeave,
+}: {
+  items: Project[];
+  rowId: string;
+  reverse?: boolean;
+  activeKey: string | null;
+  onEnter: (key: string, p: Project) => void;
+  onLeave: () => void;
+}) {
+  const isPaused = activeKey !== null;
+  return (
+    <div className="overflow-hidden">
+      <div
+        className={`flex w-max gap-6 ${reverse ? "marquee-track-reverse" : "marquee-track"}`}
+        style={{ animationPlayState: isPaused ? "paused" : "running" }}
+      >
+        {[...items, ...items].map((project, i) => {
+          const cardKey = `${rowId}-${project.title}-${i}`;
+          return (
+            <MarqueeCard
+              key={cardKey}
+              cardKey={cardKey}
+              project={project}
+              activeKey={activeKey}
+              onEnter={onEnter}
+              onLeave={onLeave}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const trackRef   = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLSpanElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const subRef     = useRef<HTMLParagraphElement>(null);
-  const cardRefs   = useRef<(HTMLDivElement | null)[]>([]);
-  const textRefs   = useRef<(HTMLDivElement | null)[]>([]);
+  const [active, setActive] = useState<{ key: string; project: Project } | null>(null);
 
+  const handleEnter = (key: string, project: Project) => setActive({ key, project });
+  const handleLeave = () => setActive(null);
+
+  // toggle latar terang/gelap cuma dipakai di mobile (grid statis, bukan scroll-jacking)
   useEffect(() => {
-    const section  = sectionRef.current;
-    const track    = trackRef.current;
-    if (!section || !track) return;
-    if (window.innerWidth < 768) {
-      const state = { isLight: false };
-      const setLightMode = (isLight: boolean) => {
-        if (state.isLight === isLight) return;
-        state.isLight = isLight;
-        section.style.backgroundColor = isLight ? "#f5f0e8" : "#100d0a";
-        if (headingRef.current) headingRef.current.style.color = isLight ? "#1a100a" : "#fff7ea";
-        if (subRef.current) subRef.current.style.color = isLight ? "#7a6a58" : "#4b3f30";
-      };
+    const section = sectionRef.current;
+    if (!section || window.innerWidth >= 768) return;
 
-      const onScroll = () => {
-        const rect = section.getBoundingClientRect();
-        const triggerY = window.innerHeight * 0.32;
-        setLightMode(rect.top < triggerY && rect.bottom > triggerY);
-      };
-
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll, { passive: true });
-      onScroll();
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-        section.style.backgroundColor = "#100d0a";
-      };
-    }
-
-    gsap.registerPlugin(ScrollTrigger);
-    const n = projects.length;
-    const trackWidth = PAD_L + n * STEP + PAD_R;
-    const cards = cardRefs.current.filter(Boolean) as HTMLDivElement[];
-    const textPanels = textRefs.current.filter(Boolean) as HTMLDivElement[];
-    const state = { cardIdx: -1, isLight: false, textVisible: false };
-
+    const state = { isLight: false };
     const setLightMode = (isLight: boolean) => {
       if (state.isLight === isLight) return;
       state.isLight = isLight;
-
-      gsap.to(section, {
-        backgroundColor: isLight ? "#f5f0e8" : "#100d0a",
-        duration: 0.55,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-      gsap.to(headingRef.current, {
-        color: isLight ? "#1a100a" : "#fff7ea",
-        duration: 0.45,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-      gsap.to(subRef.current, {
-        color: isLight ? "#7a6a58" : "#4b3f30",
-        duration: 0.45,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-      gsap.to(cards, {
-        boxShadow: isLight
-          ? "0 12px 56px rgba(0,0,0,0.22)"
-          : "0 12px 48px rgba(0,0,0,0.35)",
-        duration: 0.45,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
+      section.style.backgroundColor = isLight ? "#f5f0e8" : "#100d0a";
+      if (headingRef.current) headingRef.current.style.color = isLight ? "#1a100a" : "#fff7ea";
+      if (subRef.current) subRef.current.style.color = isLight ? "#7a6a58" : "#4b3f30";
     };
 
-    const ctx = gsap.context(() => {
-      gsap.set(track, { x: window.innerWidth * 0.55, force3D: true });
+    const onScroll = () => {
+      const rect = section.getBoundingClientRect();
+      const triggerY = window.innerHeight * 0.32;
+      setLightMode(rect.top < triggerY && rect.bottom > triggerY);
+    };
 
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "bottom bottom",
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const progress = self.progress;
-          const maxTranslate = Math.max(0, trackWidth - window.innerWidth);
-          const entryT = Math.min(1, progress / 0.07);
-          const entryEase = 1 - Math.pow(1 - entryT, 3);
-          const entryOffset = (1 - entryEase) * window.innerWidth * 0.55;
-
-          gsap.set(track, {
-            x: -progress * maxTranslate + entryOffset,
-            force3D: true,
-          });
-
-          const cardIdx = Math.min(n - 1, Math.floor(progress * n));
-          if (state.cardIdx !== cardIdx) {
-            state.cardIdx = cardIdx;
-            if (counterRef.current) {
-              counterRef.current.textContent = String(cardIdx + 1).padStart(2, "0");
-            }
-          }
-
-          setLightMode(self.scroll() - self.start > window.innerHeight * 0.15);
-
-          const textVisible = progress > 0.02;
-          if (state.textVisible !== textVisible) {
-            state.textVisible = textVisible;
-            gsap.to(textPanels, {
-              opacity: textVisible ? 1 : 0,
-              duration: 0.45,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          }
-        },
-      });
-    }, section);
-
-    return () => ctx.revert();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      section.style.backgroundColor = "#100d0a";
+    };
   }, []);
-
-  const trackWidth = PAD_L + projects.length * STEP + PAD_R;
 
   return (
     <section
@@ -172,13 +227,10 @@ export default function ProjectsSection() {
               <span className="text-[#d6a44b]">tetap fungsional.</span>
             </h2>
             <div className="flex items-center gap-6">
-              {/* live counter */}
+              {/* counter — nomor proyek yang lagi di-hover di desktop */}
               <div className="text-right">
-                <span
-                  ref={counterRef}
-                  className="text-[2.5rem] font-black leading-none text-[#d6a44b] tabular-nums"
-                >
-                  01
+                <span className="text-[2.5rem] font-black leading-none text-[#d6a44b] tabular-nums">
+                  {active ? active.project.num : "—"}
                 </span>
                 <span className="text-[1rem] font-black text-[#4b3f30]">
                   /{String(projects.length).padStart(2, "0")}
@@ -190,7 +242,7 @@ export default function ProjectsSection() {
                 style={{ color: "#4b3f30", transition: "color 0.25s ease" }}
               >
                 <span className="md:hidden">{projects.length} proyek dalam grid, scroll biasa.</span>
-                <span className="hidden md:inline">Scroll — {projects.length} proyek meluncur ke kanan, atas-bawah.</span>
+                <span className="hidden md:inline">Arahkan kursor ke gambar buat lihat detail proyeknya.</span>
               </p>
             </div>
           </div>
@@ -227,7 +279,8 @@ export default function ProjectsSection() {
                     src={project.image}
                     alt={project.title}
                     fill
-                    sizes="50vw"
+                    sizes="45vw"
+                    quality={45}
                     className="object-cover transition-transform duration-500 active:scale-[1.04]"
                     priority={i < 4}
                   />
@@ -278,167 +331,33 @@ export default function ProjectsSection() {
         </div>
       </div>
 
-      {/* ── Scroll-driven horizontal gallery ── */}
-      <div className="hidden md:block" style={{ height: `${Math.max(300, projects.length * 90)}vh` }}>
-        <div className="sticky top-0 overflow-hidden" style={{ height: "100vh" }}>
-          {/* horizontal track */}
-          <div
-            ref={trackRef}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              height: "100%",
-              width: `${trackWidth}px`,
-              willChange: "transform",
-            }}
-          >
-            {projects.map((project, i) => {
-              const yVh = Y_VH[i % Y_VH.length];
-              return (
-                <div
-                  key={project.title}
-                  style={{
-                    position: "absolute",
-                    left: `${PAD_L + i * STEP}px`,
-                    top: `${yVh}vh`,
-                  }}
-                  className="group"
-                >
-                  {/* card image */}
-                  <div
-                    ref={(el) => { cardRefs.current[i] = el; }}
-                    style={{
-                      width: `${CARD_W}px`,
-                      height: `${CARD_H}px`,
-                      borderRadius: "16px",
-                      overflow: "hidden",
-                      boxShadow: "0 12px 48px rgba(0,0,0,0.35)",
-                      position: "relative",
-                    }}
-                    className="bg-[#130f0b]"
-                  >
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      sizes="440px"
-                      className="object-cover transition-all duration-500 group-hover:scale-[1.04] group-hover:blur-sm"
-                      priority={i < 3}
-                    />
-                    {project.featured && (
-                      <div className="absolute left-4 top-4 border border-[#a73522]/50 bg-[#a73522]/15 px-2 py-0.5 text-[7px] font-black uppercase tracking-[0.2em] text-[#a73522]">
-                        Featured
-                      </div>
-                    )}
-                    <a
-                      href={project.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60 p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    >
-                      <p className="text-center text-sm font-semibold leading-snug text-white">
-                        {project.description}
-                      </p>
-                      <span className="border border-white/40 px-3 py-1 text-[8px] font-black uppercase tracking-[0.2em] text-white/80">
-                        Lihat Project →
-                      </span>
-                    </a>
-                  </div>
-
-                  {/* ── teks di kanan card ── */}
-                <div
-                  ref={(el) => { textRefs.current[i] = el; }}
-                  style={{
-                    position: "absolute",
-                    left: CARD_W + 24,
-                    top: 0,
-                    width: 220,
-                    height: CARD_H,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    gap: 8,
-                    opacity: 0,
-                    transition: "opacity 0.6s ease",
-                  }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#a73522]">
-                    {project.num}
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#d6a44b]">
-                    {project.type}
-                  </span>
-                  <h3 className="font-black leading-[1.1] text-[#1a100a]" style={{ fontSize: "1.25rem" }}>
-                    {project.title}
-                  </h3>
-                  <div
-                    className="h-px w-10 opacity-40"
-                    style={{ background: project.accent }}
-                  />
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[9px] font-black uppercase tracking-[0.12em] text-[#7a6a58]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  {(() => {
-                    const stack = project.tags.includes("Web3") ? "Web3" : project.tags.includes("Web2") ? "Web2" : null;
-                    if (!stack) return null;
-                    const isWeb3 = stack === "Web3";
-                    return (
-                      <span
-                        className="mt-1 text-[1.6rem] font-black uppercase tracking-[0.06em]"
-                        style={{ color: isWeb3 ? "#d6a44b" : "#a73522" }}
-                      >
-                        {stack}
-                      </span>
-                    );
-                  })()}
-                </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* ── decorative floating texts ── */}
-
-          {/* big faded word — bottom left */}
+      {/* ── Desktop marquee gallery ── */}
+      <div className="hidden pb-20 pl-6 md:block xl:pl-10">
+        <div className="relative overflow-hidden">
           <p
-            className="pointer-events-none absolute bottom-0 left-6 select-none font-black uppercase leading-none text-[#1a100a]"
-            style={{ fontSize: "clamp(5rem,9vw,10rem)", opacity: 0.045 }}
+            className="pointer-events-none absolute -bottom-8 left-0 select-none font-black uppercase leading-none text-[#f7efe0]"
+            style={{ fontSize: "clamp(4rem,7vw,7rem)", opacity: 0.035 }}
             aria-hidden="true"
           >
             Karya
           </p>
 
-          {/* "every project" — top center */}
-          <p className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 select-none text-[9px] font-black uppercase tracking-[0.35em] text-[#1a100a]/30" aria-hidden="true">
-            Every&nbsp;Project&nbsp;·&nbsp;Setiap&nbsp;Karya
-          </p>
-
-          {/* vertical label — far left */}
-          <p
-            className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 select-none text-[8px] font-black uppercase tracking-[0.28em] text-[#1a100a]/20"
-            style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
-            aria-hidden="true"
-          >
-            Frontend&nbsp;·&nbsp;Indonesia&nbsp;·&nbsp;2026
-          </p>
-
-          {/* quote — bottom center */}
-          <p className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 select-none text-center text-[10px] font-black italic text-[#1a100a]/25" aria-hidden="true">
-            &ldquo;Dibangun dengan rasa, bukan hanya fungsi.&rdquo;
-          </p>
-
-          {/* scroll hint arrow */}
-          <div className="pointer-events-none absolute bottom-8 right-8 flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.22em] text-[#d6a44b]/50">
-            <span>scroll</span>
-            <span className="animate-pulse">→</span>
+          <div className="relative flex flex-col gap-6">
+            <MarqueeRow
+              items={ROW_A}
+              rowId="a"
+              activeKey={active?.key ?? null}
+              onEnter={handleEnter}
+              onLeave={handleLeave}
+            />
+            <MarqueeRow
+              items={ROW_B}
+              rowId="b"
+              reverse
+              activeKey={active?.key ?? null}
+              onEnter={handleEnter}
+              onLeave={handleLeave}
+            />
           </div>
         </div>
       </div>
