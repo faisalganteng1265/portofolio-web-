@@ -189,7 +189,7 @@ export default function ProjectsSection() {
                 className="max-w-[26ch] text-sm font-medium leading-6"
                 style={{ color: "#4b3f30", transition: "color 0.25s ease" }}
               >
-                <span className="md:hidden">{projects.length} proyek dalam stack cepat dibaca.</span>
+                <span className="md:hidden">{projects.length} proyek dalam grid, scroll biasa.</span>
                 <span className="hidden md:inline">Scroll — {projects.length} proyek meluncur ke kanan, atas-bawah.</span>
               </p>
             </div>
@@ -197,18 +197,18 @@ export default function ProjectsSection() {
         </div>
       </div>
 
-      {/* ── Mobile stacked gallery ── */}
+      {/* ── Mobile grid gallery ── */}
       <div className="px-5 pb-16 md:hidden">
         <div className="mb-5 flex items-center justify-between border-y border-[#f7efe0]/8 py-3">
           <p className="text-[8px] font-black uppercase tracking-[0.22em] text-[#d6a44b]">
-            Scroll Stack
+            Semua Karya
           </p>
           <p className="text-[8px] font-black uppercase tracking-[0.22em] text-[#4b3f30]">
             {projects.length} shipped
           </p>
         </div>
 
-        <div className="pb-[36svh]">
+        <div className="grid grid-cols-2 gap-3.5">
           {projects.map((project, i) => {
             const stack = project.tags.includes("Web3")
               ? "Web3"
@@ -220,27 +220,23 @@ export default function ProjectsSection() {
             return (
               <article
                 key={project.title}
-                className="reveal group sticky mb-7 overflow-hidden border border-[#f7efe0]/10 bg-[#130f0b] shadow-[0_18px_56px_rgba(0,0,0,0.34)]"
-                style={{
-                  top: `calc(4.75rem + ${Math.min(i, 4) * 6}px)`,
-                  zIndex: 10 + i,
-                }}
+                className="reveal group overflow-hidden border border-[#f7efe0]/10 bg-[#130f0b] shadow-[0_10px_32px_rgba(0,0,0,0.3)]"
               >
-                <div className="relative aspect-[1.25/1] overflow-hidden">
+                <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
                     src={project.image}
                     alt={project.title}
                     fill
-                    sizes="100vw"
-                    className="object-cover transition-all duration-500 group-hover:scale-[1.04] group-hover:blur-sm"
-                    priority={i < 2}
+                    sizes="50vw"
+                    className="object-cover transition-transform duration-500 active:scale-[1.04]"
+                    priority={i < 4}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#130f0b] via-[#130f0b]/10 to-transparent" />
-                  <span className="absolute left-4 top-4 border border-[#d6a44b]/35 bg-[#100d0a]/70 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.18em] text-[#d6a44b] backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#130f0b]/80 via-transparent to-transparent" />
+                  <span className="absolute left-2 top-2 border border-[#d6a44b]/35 bg-[#100d0a]/70 px-1.5 py-0.5 text-[6px] font-black uppercase tracking-[0.14em] text-[#d6a44b] backdrop-blur-sm">
                     {project.num}
                   </span>
                   <span
-                    className="absolute right-4 top-4 border px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.18em] backdrop-blur-sm"
+                    className="absolute right-2 top-2 border px-1.5 py-0.5 text-[6px] font-black uppercase tracking-[0.14em] backdrop-blur-sm"
                     style={{
                       borderColor: isWeb3 ? "#d6a44b55" : "#a7352255",
                       background: isWeb3 ? "#d6a44b18" : "#a7352218",
@@ -253,29 +249,23 @@ export default function ProjectsSection() {
                     href={project.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60 p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  >
-                    <p className="text-center text-sm font-semibold leading-snug text-white">
-                      {project.description}
-                    </p>
-                    <span className="border border-white/40 px-3 py-1 text-[8px] font-black uppercase tracking-[0.2em] text-white/80">
-                      Lihat Project →
-                    </span>
-                  </a>
+                    aria-label={`Lihat project ${project.title}`}
+                    className="absolute inset-0"
+                  />
                 </div>
 
-                <div className="relative p-5">
-                  <p className="text-[8px] font-black uppercase tracking-[0.2em] text-[#a73522]">
+                <div className="relative p-3">
+                  <p className="truncate text-[7px] font-black uppercase tracking-[0.16em] text-[#a73522]">
                     {project.type}
                   </p>
-                  <h3 className="mt-2 text-2xl font-black leading-none text-[#fff7ea]">
+                  <h3 className="mt-1.5 truncate text-sm font-black leading-none text-[#fff7ea]">
                     {project.title}
                   </h3>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
+                  <div className="mt-2.5 flex flex-wrap gap-1">
+                    {project.tags.slice(0, 2).map((tag) => (
                       <span
                         key={tag}
-                        className="border border-[#f7efe0]/10 bg-[#f7efe0]/[0.03] px-2.5 py-1 text-[7px] font-black uppercase tracking-[0.14em] text-[#8d8170]"
+                        className="border border-[#f7efe0]/10 bg-[#f7efe0]/[0.03] px-1.5 py-0.5 text-[6px] font-black uppercase tracking-[0.12em] text-[#8d8170]"
                       >
                         {tag}
                       </span>

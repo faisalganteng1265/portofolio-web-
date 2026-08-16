@@ -7,6 +7,48 @@ import AboutLanyard from "./AboutLanyard";
 
 type DelayStyle = CSSProperties & { "--about-delay"?: string };
 
+const FACTS = [
+  { label: "Peran", text: "Fullstack Web Developer, AI, Blokchain Entushiast." },
+  { label: "Rasa", text: "Aksara & motif Jawa dipakai sebagai bahasa visual, bukan hiasan." },
+  { label: "Fokus", text: "Web yang terasa hidup tanpa kehilangan fungsi." },
+  { label: "Asal", text: "Tumbuh & belajar di Yogyakarta–Surakarta." },
+] as const;
+
+function Placard({
+  corner,
+  label,
+  text,
+  delay,
+}: {
+  corner: "tl" | "tr" | "bl" | "br";
+  label: string;
+  text: string;
+  delay: string;
+}) {
+  const top = corner === "tl" || corner === "tr";
+  const left = corner === "tl" || corner === "bl";
+
+  const body = (
+    <div className={left ? "text-right" : "text-left"}>
+      <p className="text-[8px] font-black uppercase tracking-[0.24em] text-[#d6a44b]">{label}</p>
+      <p className="mt-1 max-w-[19ch] text-[11px] font-medium leading-[1.55] text-[#9b8f7d]">{text}</p>
+    </div>
+  );
+
+  return (
+    <div
+      className={`about-reveal-sub pointer-events-none absolute flex items-center gap-3 ${
+        top ? "top-[10%]" : "bottom-[10%]"
+      } ${left ? "left-0 right-1/2 justify-end pr-3" : "left-1/2 right-0 pl-3"}`}
+      style={{ "--about-delay": delay } as DelayStyle}
+    >
+      {left && body}
+      <span className="h-px flex-1 bg-[#d6a44b]/25" />
+      {!left && body}
+    </div>
+  );
+}
+
 export default function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
@@ -41,113 +83,79 @@ export default function AboutSection() {
         <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#f7efe0]/25">02 · Profile</p>
       </div>
 
-      {/* main grid — full bleed, no max-w */}
-      <div className="flex flex-col lg:grid lg:h-[calc(100svh-49px)]" style={{ gridTemplateColumns: "40% 1fr" }}>
+      {/* ── PANGGUNG — kartu ID jadi pusat perhatian ── */}
+      <div
+        className="relative flex flex-col items-center px-6 py-16 md:py-20"
+        style={{ minHeight: "calc(100svh - 49px)" }}
+      >
+        {/* backdrop tipis */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <Image
+            src="/assets/wayang-kulit.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover opacity-[0.05] saturate-[0.4] grayscale"
+          />
+          <div className="tech-grid absolute inset-0 opacity-60" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#100d0a] via-transparent to-[#100d0a]" />
+        </div>
 
-        {/* ── LEFT: image + lanyard ── */}
-        <div className="relative border-r border-[#f7efe0]/8">
-          <div className="relative h-full min-h-[520px] overflow-hidden">
-            <div className="absolute inset-0 border-[1.5px] border-[#d6a44b]/22 z-10 pointer-events-none" />
-            <div className="absolute inset-3 border border-[#d6a44b]/14 z-10 pointer-events-none" />
-            <Image
-              src="/assets/wayang-kulit.jpg"
-              alt="Wayang Kulit"
-              fill
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover opacity-45 saturate-[0.5]"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100d0a]/88 via-[#100d0a]/34 to-[#100d0a]/52" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#100d0a]/36 via-transparent to-[#100d0a]/26" />
-            <p
-              className="pointer-events-none absolute inset-0 flex select-none items-center justify-center font-black text-[#d6a44b] opacity-[0.07]"
-              style={{ fontSize: "clamp(10rem,20vw,18rem)" }}
-              aria-hidden="true"
-            >ꦄ</p>
-            <AboutLanyard />
+        {/* stage — kartu digantung di tengah, label mengambang seperti label pameran */}
+        <div
+          className="about-reveal relative mx-auto w-full max-w-2xl"
+          style={{ height: "clamp(440px, 64vh, 680px)", "--about-delay": "100ms" } as DelayStyle}
+        >
+          {/* bingkai vitrin */}
+          <span className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-[#d6a44b]/25" aria-hidden="true" />
+          <span className="pointer-events-none absolute right-0 top-0 h-5 w-5 border-r border-t border-[#d6a44b]/25" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 border-b border-l border-[#d6a44b]/25" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-[#d6a44b]/25" aria-hidden="true" />
+
+          {/* rel tengah — tempat label "bergantung" */}
+          <span
+            className="pointer-events-none absolute left-1/2 top-[8%] bottom-[8%] hidden w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#d6a44b]/25 to-transparent lg:block"
+            aria-hidden="true"
+          />
+
+          <AboutLanyard />
+
+          {/* label mengambang — hanya desktop, kartu 3D butuh ruang penuh di layar sempit */}
+          <div className="pointer-events-none absolute inset-0 hidden lg:block">
+            <Placard corner="tl" label={FACTS[0].label} text={FACTS[0].text} delay="260ms" />
+            <Placard corner="tr" label={FACTS[1].label} text={FACTS[1].text} delay="360ms" />
+            <Placard corner="bl" label={FACTS[2].label} text={FACTS[2].text} delay="460ms" />
+            <Placard corner="br" label={FACTS[3].label} text={FACTS[3].text} delay="560ms" />
           </div>
         </div>
 
-        {/* ── RIGHT: editorial text layout ── */}
-        <div className="relative flex flex-col overflow-hidden">
-
-          {/* giant faded "02" background */}
-          <p className="about-bg-num pointer-events-none absolute -right-8 -top-10 select-none font-black leading-none text-[#f7efe0]" style={{ fontSize: "32vw" }} aria-hidden="true">02</p>
-
-          {/* vertical accent — far right */}
-          <p className="about-reveal pointer-events-none absolute bottom-20 right-5 hidden select-none text-[7px] font-black uppercase tracking-[0.3em] text-[#f7efe0]/12 lg:block" style={{ writingMode: "vertical-rl", "--about-delay": "600ms" } as DelayStyle} aria-hidden="true">Interface · With · Rasa</p>
-
-          {/* ── HEADING — each line animates independently ── */}
-          <div className="overflow-hidden px-10 pt-10 lg:px-14 lg:pt-14">
-            <h2 className="font-black uppercase leading-[0.85]">
-              <span
-                className="about-reveal-line text-[#fff7ea]"
-                style={{ fontSize: "clamp(3.5rem, 8.5vw, 8.5rem)", "--about-delay": "60ms" } as DelayStyle}
-              >
-                HALO,
-              </span>
-              <span
-                className="about-reveal-line"
-                style={{
-                  fontSize: "clamp(3.5rem, 8.5vw, 8.5rem)",
-                  color: "transparent",
-                  WebkitTextStroke: "2px rgba(247,239,224,0.22)",
-                  "--about-delay": "160ms",
-                } as DelayStyle}
-              >
-                SAYA
-              </span>
-              <span
-                className="about-reveal-line font-display text-[#d6a44b]"
-                style={{ fontSize: "clamp(3.2rem, 8vw, 8rem)", fontStyle: "italic", "--about-delay": "260ms" } as DelayStyle}
-              >
-                Abiyyu.
-              </span>
-            </h2>
-          </div>
-
-          {/* ── BIO — two columns ── */}
-          <div className="mt-auto grid gap-6 border-t border-[#f7efe0]/8 px-10 pt-8 lg:grid-cols-2 lg:px-14">
-            <div className="about-reveal-sub" style={{ "--about-delay": "380ms" } as DelayStyle}>
-              <p className="mb-3 text-[9px] font-black uppercase tracking-[0.22em] text-[#a73522]">
-                Blockchain Enthusiast
-              </p>
-              <p className="text-[0.9rem] font-medium leading-7 text-[#9b8f7d]">
-                Mahasiswa IT yang sedang membangun cara sendiri untuk menggabungkan interface, rasa visual, dan engineering yang tetap rapi.
-              </p>
+        {/* fakta — versi susun untuk layar sempit */}
+        <div
+          className="about-reveal-sub mt-10 grid w-full max-w-md grid-cols-2 gap-x-8 gap-y-6 lg:hidden"
+          style={{ "--about-delay": "380ms" } as DelayStyle}
+        >
+          {FACTS.map((f) => (
+            <div key={f.label}>
+              <p className="text-[8px] font-black uppercase tracking-[0.24em] text-[#d6a44b]">{f.label}</p>
+              <p className="mt-1.5 text-[11px] font-medium leading-[1.6] text-[#9b8f7d]">{f.text}</p>
             </div>
-            <div className="about-reveal-sub" style={{ "--about-delay": "480ms" } as DelayStyle}>
-              <p className="mb-3 text-[9px] font-black uppercase tracking-[0.22em] text-[#f7efe0]/18">Focus</p>
-              <p className="text-[0.9rem] font-medium leading-7 text-[#6f6252]">
-                Saya tertarik pada web yang terasa hidup tanpa kehilangan fungsi. Motif lokal, animasi, dan struktur komponen saya pakai sebagai bahasa visual, bukan sekadar hiasan.
-              </p>
-            </div>
-          </div>
+          ))}
+        </div>
 
-          {/* ── BOTTOM STRIP — stats + tags ── */}
-          <div className="about-reveal-sub mt-6 flex flex-col gap-5 border-t border-[#f7efe0]/8 px-10 py-6 lg:flex-row lg:items-end lg:justify-between lg:px-14" style={{ "--about-delay": "580ms" } as DelayStyle}>
-            <div className="flex gap-8">
-              {[
-                ["14+", "Proyek", "Selesai"],
-                ["2+", "Tahun", "Belajar"],
-                ["∞",  "Rasa",  "Jawa dalam kode"],
-              ].map(([num, title, sub]) => (
-                <div key={title}>
-                  <p className="text-[2.2rem] font-black leading-none text-[#d6a44b]">{num}</p>
-                  <p className="mt-1 text-[8px] font-black uppercase tracking-[0.18em] text-[#fff7ea]">{title}</p>
-                  <p className="text-[8px] font-medium text-[#4b3f30]">{sub}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {["Jawa", "IT Student", "Web Dev", "UI Design", "Open Source"].map((tag, i) => (
-                <span key={tag} className="text-[8px] font-black uppercase tracking-[0.2em] text-[#4b3f30]">
-                  {i > 0 && <span className="mr-4 text-[#d6a44b]/40">/</span>}{tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
+        {/* keterangan — seperti caption di bawah foto pameran */}
+        <div className="relative mt-12 text-center">
+          <h2
+            className="about-reveal-line font-black leading-none text-[#fff7ea]"
+            style={{ fontSize: "clamp(1.6rem, 3.4vw, 2.6rem)", "--about-delay": "180ms" } as DelayStyle}
+          >
+            Halo, saya <span className="font-display not-italic text-[#d6a44b]">Abiyyu</span>.
+          </h2>
+          <p
+            className="about-reveal-sub mt-3 text-[9px] font-black uppercase tracking-[0.34em] text-[#6b5f4f]"
+            style={{ "--about-delay": "300ms" } as DelayStyle}
+          >
+            Interface · Dengan · Rasa
+          </p>
         </div>
       </div>
     </section>
