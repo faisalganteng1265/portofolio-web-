@@ -1,0 +1,229 @@
+.featured {
+  isolation: isolate;
+  margin-bottom: clamp(56px, 8vw, 112px);
+}
+
+.label,
+.navigation,
+.number,
+.counter,
+.link {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: .72rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.label {
+  margin-bottom: 16px;
+  color: var(--gold);
+}
+
+.strip,
+.navigation,
+.previewSlot {
+  display: none;
+}
+
+.chapters {
+  min-width: 0;
+}
+
+.chapter {
+  border-top: 1px solid var(--rule);
+  padding: 20px 0 42px;
+  scroll-margin-top: 28svh;
+}
+
+.chapterText {
+  min-width: 0;
+}
+
+.number {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.chapter h4 {
+  color: var(--paper);
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-size: clamp(3.2rem, 6vw, 7.5rem);
+  font-weight: 400;
+  line-height: .88;
+  letter-spacing: -.025em;
+}
+
+.type {
+  color: var(--gold);
+  font-size: .92rem;
+  margin-top: 14px;
+}
+
+.description {
+  max-width: 38ch;
+  color: var(--muted);
+  font-size: .97rem;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  margin-top: 22px;
+  padding-inline: 12px;
+  border: 1px solid var(--rule);
+  color: var(--gold);
+}
+
+.link:hover { border-color: var(--gold); }
+.link span { font-size: 1rem; }
+
+.panel,
+.preview,
+.inlinePreview {
+  position: relative;
+  aspect-ratio: 1.58;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background:
+    radial-gradient(ellipse at 50% 72%, #694228, transparent 70%),
+    #22150f;
+}
+
+.panel img,
+.preview img,
+.inlinePreview img {
+  object-fit: contain;
+  padding: clamp(5px, .65vw, 10px);
+}
+
+.inlinePreview { margin-bottom: 22px; }
+
+@media (min-width: 861px) and (min-height: 551px) and (prefers-reduced-motion: no-preference) {
+  .strip {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.3vw, 20px);
+    margin-bottom: clamp(26px, 4.2vw, 65px);
+  }
+
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, .64fr) minmax(0, 1.18fr) minmax(0, 1.3fr);
+    gap: clamp(16px, 3vw, 49px);
+    align-items: start;
+  }
+
+  .navigation,
+  .previewSlot {
+    position: sticky;
+    top: 16svh;
+    display: block;
+    visibility: hidden;
+  }
+
+  .navigation {
+    padding-top: 6px;
+  }
+
+  .navigation a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 10px;
+    padding: 6px 9px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    transition: color 200ms ease, background-color 200ms ease;
+  }
+
+  .navigation a:hover {
+    color: var(--gold);
+    transform: none;
+  }
+
+  .navigation a[aria-current] {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .previewSlot { z-index: 2; }
+
+  .preview {
+    transform: var(--preview-transform);
+    transform-origin: top left;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .layer:not(:first-child) {
+    clip-path: inset(var(--wipe, 100%) 0 0 0);
+    background:
+      radial-gradient(ellipse at 50% 72%, #694228, transparent 70%),
+      #22150f;
+  }
+
+  .layer img { transform: scale(var(--zoom, 1)); }
+
+  .counter {
+    position: absolute;
+    left: 9px;
+    bottom: 9px;
+    padding: 5px 8px;
+    color: var(--paper);
+    background: #15100ded;
+    opacity: var(--counter-opacity, 0);
+  }
+
+  .chapter {
+    display: grid;
+    align-items: start;
+    min-height: clamp(370px, 64svh, 760px);
+    padding-top: clamp(24px, 5.2svh, 64px);
+  }
+
+  .chapter:last-child { min-height: clamp(380px, 70svh, 800px); }
+
+  .featured[data-motion] .navigation,
+  .featured[data-motion] .previewSlot { visibility: visible; }
+
+  .featured[data-motion] .inlinePreview { display: none; }
+  .featured[data-motion] .panel:nth-child(2) { visibility: hidden; }
+
+  .panel:first-child {
+    transform: translateX(var(--slide-in, 0));
+    opacity: var(--side-opacity, 1);
+  }
+
+  .panel:last-child {
+    transform: translateX(calc(-1 * var(--slide-in, 0px)));
+    opacity: var(--side-opacity, 1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chapterText,
+    .inlinePreview {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 64%;
+    }
+  }
+}
+
+@keyframes rise {
+  from { opacity: .28; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link:hover { transform: none; }
+}
