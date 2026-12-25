@@ -5,13 +5,19 @@ export default function NameMark() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    const hero = document.getElementById("home");
+    if (!hero) return;
+
     const update = () => {
-      // Hero section adalah 190svh, tampil setelah scroll melewatinya
-      setVisible(window.scrollY > window.innerHeight * 1.4);
+      setVisible(hero.getBoundingClientRect().bottom <= 0);
     };
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     update();
-    return () => window.removeEventListener("scroll", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   return (

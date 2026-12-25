@@ -598,6 +598,7 @@ export default function ExperienceSection() {
                   produk.
                 </p>
                 <a
+                  id="kontak"
                   href="mailto:faisalakmal2105@gmail.com"
                   className="btn-shimmer mt-4 inline-flex items-center gap-2 border border-[#d6a44b]/40 bg-[#d6a44b]/[0.08] px-5 py-2.5 text-[9px] font-black uppercase tracking-[0.22em] text-[#d6a44b] hover:border-[#d6a44b]"
                 >

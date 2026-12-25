@@ -3,6 +3,7 @@ import ScrollHero from "./components/ScrollHero";
 import AboutSection from "./components/AboutSection";
 import SkillsSection from "./components/SkillsSection";
 import NameMark from "./components/NameMark";
+import NavBar from "./components/NavBar";
 import AchievementsSection from "./components/AchievementsSection";
 import ExperienceSection from "./components/ExperienceSection";
 
@@ -10,6 +11,7 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-x-clip bg-[#100d0a] text-[#f7efe0]">
       <NameMark />
+      <NavBar />
       {/* ─── HERO ─────────────────────────────────────── */}
       <ScrollHero />
 
