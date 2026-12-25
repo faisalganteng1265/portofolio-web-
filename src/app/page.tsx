@@ -1,5 +1,4 @@
 import ProjectsSection from "./components/ProjectsSection";
-import BatikShaderBg from "./components/BatikShaderBg";
 import ScrollHero from "./components/ScrollHero";
 import AboutSection from "./components/AboutSection";
 import SkillsSection from "./components/SkillsSection";
