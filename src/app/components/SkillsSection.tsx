@@ -52,8 +52,8 @@ const skills = orbits.flatMap(({ skills }) => skills);
 
 export default function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const [inView, setInView] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [spotlight, setSpotlight] = useState(0);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -69,7 +69,24 @@ export default function SkillsSection() {
   }, []);
 
   useEffect(() => {
-    if (!inView || paused || hovered || focused || pinned) return;
+    const section = sectionRef.current;
+    const list = listRef.current;
+    if (!section || !list) return;
+
+    const alignGrid = () => {
+      const offset = list.getBoundingClientRect().top - section.getBoundingClientRect().top;
+      section.style.setProperty("--grid-offset", `${offset}px`);
+    };
+
+    const observer = new ResizeObserver(alignGrid);
+    observer.observe(section);
+    observer.observe(list);
+    alignGrid();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView || hovered || focused || pinned) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = window.setInterval(() => {
       if (!document.hidden && !motion.matches) {
@@ -78,7 +95,7 @@ export default function SkillsSection() {
     }, 3000);
 
     return () => window.clearInterval(timer);
-  }, [inView, paused, hovered, focused, pinned]);
+  }, [inView, hovered, focused, pinned]);
 
   function preview(name: string, event: PointerEvent) {
     if (event.pointerType === "mouse") setHovered(name);
@@ -95,7 +112,6 @@ export default function SkillsSection() {
       ref={sectionRef}
       className={styles.section}
       data-visible={inView}
-      data-paused={paused}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setPinned(null);
@@ -167,20 +183,15 @@ export default function SkillsSection() {
               ))}
             </div>
 
-            <div className={styles.boardFooter}>
-              <div className={styles.readout} aria-hidden="true">
-                <span className={styles.signal} />
-                <span key={active.name}>{active.name}</span>
-              </div>
-              <button type="button" className={styles.pause} onClick={() => setPaused((current) => !current)}>
-                {paused ? "Putar orbit" : "Jeda orbit"}
-              </button>
+            <div className={styles.readout} aria-hidden="true">
+              <span className={styles.signal} />
+              <span key={active.name}>{active.name}</span>
             </div>
           </div>
 
           <div className={styles.catalog}>
             <h3>{skills.length} teknologi</h3>
-            <ul>
+            <ul ref={listRef}>
               {skills.map((skill) => (
                 <li key={skill.name}>
                   <button

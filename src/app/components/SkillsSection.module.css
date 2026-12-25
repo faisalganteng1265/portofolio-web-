@@ -5,10 +5,15 @@
   --muted: #6d5545;
   --rule: #2d170e24;
   --copper: #a65a35;
+  --grid-size: 36px;
   position: relative;
   isolation: isolate;
   color: var(--ink);
-  background: radial-gradient(ellipse at 4% 0%, #fff7e9, transparent 54%), var(--paper);
+  background:
+    linear-gradient(#8f573621 1px, transparent 1px) center var(--grid-offset, 0px) / var(--grid-size) var(--grid-size),
+    linear-gradient(90deg, #8f573621 1px, transparent 1px) center top / var(--grid-size) var(--grid-size),
+    radial-gradient(ellipse at 4% 0%, #fff7e9, transparent 54%),
+    var(--paper);
   padding: clamp(58px, 6vw, 86px) 0;
 }
 
@@ -27,7 +32,7 @@
 
 .eyebrow,
 .catalog h3,
-.boardFooter {
+.readout {
   font-family: var(--font-geist-mono), monospace;
   font-size: .71rem;
   letter-spacing: .12em;
@@ -120,7 +125,7 @@
 .ripples span:nth-child(2) { animation-delay: -1.8s; }
 .ripples span:nth-child(3) { animation-delay: -3.6s; }
 
-.section[data-visible="true"][data-paused="false"] .ripples span {
+.section[data-visible="true"] .ripples span {
   animation-play-state: running;
 }
 
@@ -186,7 +191,7 @@
 .ring[data-reverse="true"] .rotor { animation-direction: reverse; }
 .ring[data-reverse="true"] .upright { animation-direction: normal; }
 
-.section[data-visible="true"][data-paused="false"] :is(.rotor, .upright) {
+.section[data-visible="true"] :is(.rotor, .upright) {
   animation-play-state: running;
 }
 
@@ -238,22 +243,21 @@
   box-shadow: 0 2px 0 #a65a3599, 0 0 0 3px #c57c463e, 0 3px 18px #a65a3533;
 }
 
-.boardFooter {
+.readout {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: clamp(10px, 1.5vw, 24px);
-  padding-top: 10px;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
-}
-
-.readout {
-  display: inline-flex;
-  align-items: center;
+  justify-content: center;
   gap: 9px;
+  width: fit-content;
+  min-width: 136px;
+  margin: clamp(9px, 1.3vw, 18px) auto 4px;
+  padding: 10px 16px;
+  border: 1px solid #9c55394f;
+  border-radius: 6px;
+  background: linear-gradient(140deg, #fff9ee, #f6e7d5);
+  box-shadow: inset 0 0 0 2px #fff9ee, 0 3px 9px #57291113;
   color: var(--rust);
+  text-align: center;
 }
 
 .readout > span:last-child { animation: readout-in 260ms ease-out both; }
@@ -267,30 +271,12 @@
   transform: rotate(45deg);
 }
 
-.pause {
-  flex-shrink: 0;
-  min-height: 40px;
-  padding: 0 9px;
-  border: 1px solid var(--rule);
-  cursor: pointer;
-  transition: border-color 220ms, color 220ms;
-}
-
-.pause:hover {
-  color: var(--rust);
-  border-color: var(--copper);
-}
-
 .catalog { min-width: 0; }
 
 .catalog h3 {
   margin-bottom: 10px;
   color: var(--rust);
 }
-
-.catalog ul { border-top: 1px solid var(--rule); }
-
-.catalog li { border-bottom: 1px solid var(--rule); }
 
 .catalog button {
   position: relative;
@@ -299,8 +285,8 @@
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-height: 32px;
-  padding: 5px 8px 5px 15px;
+  block-size: var(--grid-size);
+  padding-inline: 15px 8px;
   text-align: left;
   cursor: pointer;
   transition: background-color 230ms, color 230ms;
@@ -336,7 +322,6 @@
 .catalog button[data-active="true"]::before { transform: scaleY(1); }
 
 .token:focus-visible,
-.pause:focus-visible,
 .catalog button:focus-visible {
   z-index: 1;
   outline: 2px solid var(--rust);
@@ -363,6 +348,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes fade-in {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
+
 @supports (animation-timeline: view()) {
   .header,
   .layout {
@@ -370,9 +360,13 @@
     animation-timeline: view();
     animation-range: entry 0% entry 26%;
   }
+
+  .layout { animation-name: fade-in; }
 }
 
 @media (max-width: 760px) {
+  .section { --grid-size: 26px; }
+
   .header {
     align-items: start;
     flex-direction: column;
@@ -391,12 +385,15 @@
   }
 
   .catalog button {
-    flex-direction: column;
-    align-items: start;
-    justify-content: center;
-    gap: 2px;
-    min-height: 49px;
+    display: grid;
+    grid-template-rows: repeat(2, var(--grid-size));
+    justify-content: stretch;
+    gap: 0;
+    block-size: calc(2 * var(--grid-size));
   }
+
+  .catalog button span:first-child { font-size: .9rem; }
+  .catalog button span:last-child { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -410,6 +407,5 @@
   .catalog button,
   .catalog button::before { transition: none; }
 
-  .pause,
   .ripples { display: none; }
 }
