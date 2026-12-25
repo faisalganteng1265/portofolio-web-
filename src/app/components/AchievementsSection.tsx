@@ -649,8 +649,7 @@ export default function AchievementsSection() {
         </motion.div>
       </div>
 
-      {/* lightbox lewat portal — section ini kena transform dari SkillsSection,
-          jadi position:fixed harus hidup di luar pohon DOM-nya */}
+      {/* Portal menjaga lightbox tetap berada di atas konten halaman. */}
       {portalReady &&
         createPortal(
           <AnimatePresence>
