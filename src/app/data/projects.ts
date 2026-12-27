@@ -12,6 +12,8 @@ export type Project = {
 
 // Taruh screenshot di /public/assets/ lalu isi field image tiap project
 export const projectList: Project[] = [
+  // Proyek terbaru ditaruh paling atas supaya tampil pertama di "Proyek lainnya"
+  { num: "17", title: "Aspiraku",       type: "Suara Warga, Arah Perubahan Kota",     tags: ["Next.js", "NestJS", "Mapbox GL", "Leaflet", "Cloudflare R2", "Web2"], accent: "#d6a44b", featured: false, image: "/projects/aspiraku.png", description: "Platform pelaporan masyarakat untuk segala jenis aduan, dengan peta dan proses perbaikan yang bisa dipantau secara terbuka." },
   { num: "01", title: "Verifund",       type: "Blockchain for Transparent Donations", tags: ["Next.js", "Tailwind", "Solidity", "Web3"], accent: "#d6a44b", featured: false, image: "/projects/verifund.png",   href: "https://verifund.vercel.app/",                                    description: "Blockchain-powered donation platform ensuring full on-chain transparency for every fund transfer." },
   { num: "02", title: "Tethra",         type: "Tap Trading Platform",                 tags: ["Next.js", "Tailwind", "Solidity", "Web3"], accent: "#a73522", featured: true, image: "/projects/tethra.png",     href: "https://www.tethra.trade/",                                        description: "Tap-to-trade DeFi platform built for fast, frictionless token swaps on mobile." },
   { num: "03", title: "Ryvyn",          type: "Every Transfer Grows Value",           tags: ["Next.js", "Tailwind", "Solidity", "Web3"], accent: "#d6a44b", featured: false, image: "/projects/ryvyn.png",      href: "https://ryvyn.vercel.app/",                                        description: "Every token transfer auto-compounds yield, making your wallet grow with each transaction." },

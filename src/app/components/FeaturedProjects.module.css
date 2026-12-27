@@ -3,7 +3,6 @@
   margin-bottom: clamp(56px, 8vw, 112px);
 }
 
-.label,
 .navigation,
 .number,
 .counter,
@@ -16,7 +15,12 @@
 
 .label {
   margin-bottom: 16px;
-  color: var(--gold);
+  color: var(--paper);
+  font-family: var(--font-big-shoulders), Impact, sans-serif;
+  font-size: clamp(2.2rem, 4.2vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .strip,

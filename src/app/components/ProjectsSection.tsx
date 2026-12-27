@@ -125,17 +125,22 @@ export default function ProjectsSection() {
     <section id="karya" aria-labelledby="karya-title" className={styles.section}>
       <div className={styles.container}>
         <header className={styles.header}>
-          <div>
+          <div className={styles.headerTop}>
             <p className={styles.eyebrow}>
-              <span aria-hidden="true" className={styles.mark} /> Portofolio
+              <span aria-hidden="true" className={styles.mark} />
+              <b>01</b> Karya pilihan
             </p>
-            <h2 id="karya-title" className={styles.heading}>
-              <span>Pilihan</span> <em>Karya</em>
-            </h2>
+            <a href="#proyek-lainnya" className={styles.indexLink}>
+              Proyek lainnya <span aria-hidden="true">↓</span>
+            </a>
           </div>
-          <a href="#proyek-lainnya" className={styles.indexLink}>
-            Proyek lainnya <span aria-hidden="true">↓</span>
-          </a>
+          <h2 id="karya-title" className={styles.heading}>
+            <span>Karya yang </span>
+            <span>
+              <span>dibangun </span>
+              <span>dengan rasa</span>
+            </span>
+          </h2>
         </header>
 
         <FeaturedProjects />

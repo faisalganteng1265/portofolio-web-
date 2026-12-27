@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Big_Shoulders, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "./components/LenisProvider";
 
@@ -19,6 +19,12 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
 });
 
+const bigShoulders = Big_Shoulders({
+  variable: "--font-big-shoulders",
+  subsets: ["latin"],
+  weight: "900",
+});
+
 export const metadata: Metadata = {
   title: "Abiyyu Faisal Akmal ",
   description:
@@ -33,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${bigShoulders.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <LenisProvider>{children}</LenisProvider>
