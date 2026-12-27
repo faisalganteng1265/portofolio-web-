@@ -7,7 +7,10 @@
   --ease: cubic-bezier(.2, .75, .2, 1);
   isolation: isolate;
   color: var(--paper);
-  background: radial-gradient(ellipse at 74% 62%, #2c1c13 0%, transparent 60%), var(--ink);
+  background:
+    linear-gradient(to bottom, var(--background), transparent clamp(140px, 17vw, 230px)),
+    radial-gradient(ellipse at 74% 62%, #2c1c13 0%, transparent 60%),
+    var(--ink);
   padding: clamp(110px, 10vw, 140px) 0 clamp(56px, 7vw, 100px);
 }
 

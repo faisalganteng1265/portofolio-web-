@@ -13,10 +13,10 @@ export type Achievement = {
   issuer: string;
   period: string;
   year: string;
-  desc: string;
+  desc?: string;
   tags: string[];
   /** Screenshot / foto sertifikat */
-  image: string;
+  image?: string;
   /**
    * Logo penyelenggara. Taruh file-nya di /public/logos/ dengan nama persis
    * seperti di bawah — kalau file belum ada, tile otomatis jatuh ke glyph aksara.
@@ -25,10 +25,6 @@ export type Achievement = {
   logo?: string;
   accent: string;
   aksara: string;
-  /** Lebar kolom di bento grid (grid 6 kolom di lg) */
-  span: string;
-  /** Tinggi minimum kartu */
-  height: string;
 };
 
 export const achievements: Achievement[] = [
@@ -48,8 +44,6 @@ export const achievements: Achievement[] = [
     logo: "/logos/base.png",
     accent: "#d6a44b",
     aksara: "ꦧ",
-    span: "lg:col-span-4",
-    height: "min-h-[26rem] lg:min-h-[30rem]",
   },
   {
     id: "uti-webdesign",
@@ -67,8 +61,6 @@ export const achievements: Achievement[] = [
     logo: "/logos/teknokrat.png",
     accent: "#d6a44b",
     aksara: "ꦗ",
-    span: "lg:col-span-2",
-    height: "min-h-[26rem] lg:min-h-[30rem]",
   },
   {
     id: "base-indonesia",
@@ -86,8 +78,6 @@ export const achievements: Achievement[] = [
     logo: "/logos/base.png",
     accent: "#a73522",
     aksara: "ꦤ",
-    span: "lg:col-span-3",
-    height: "min-h-[22rem] lg:min-h-[24rem]",
   },
   {
     id: "lisk-favorite",
@@ -105,8 +95,34 @@ export const achievements: Achievement[] = [
     logo: "/logos/lisk.png",
     accent: "#a73522",
     aksara: "ꦭ",
-    span: "lg:col-span-3",
-    height: "min-h-[22rem] lg:min-h-[24rem]",
+  },
+  {
+    id: "innovation-force-web-design",
+    kind: "kompetisi",
+    rankTop: "4th",
+    rankMain: "Place (SEA)",
+    title: "Web Design",
+    org: "Innovation Force International",
+    issuer: "Asia Tenggara",
+    period: "2026",
+    year: "2026",
+    tags: ["Web Design"],
+    accent: "#d6a44b",
+    aksara: "ꦮ",
+  },
+  {
+    id: "monad-jogja-blitz-2",
+    kind: "kompetisi",
+    rankTop: "Honorable",
+    rankMain: "Mention (Regional)",
+    title: "Monad Hackathon Jogja Blitz Vol. 2",
+    org: "Monad",
+    issuer: "Regional",
+    period: "2026",
+    year: "2026",
+    tags: ["Hackathon", "Web3"],
+    accent: "#d6a44b",
+    aksara: "ꦩ",
   },
   {
     id: "base-workshop",
@@ -124,8 +140,6 @@ export const achievements: Achievement[] = [
     logo: "/logos/base.png",
     accent: "#d6a44b",
     aksara: "ꦧ",
-    span: "lg:col-span-3",
-    height: "min-h-[21rem] lg:min-h-[23rem]",
   },
   {
     id: "dev-web3-jogja",
@@ -143,8 +157,6 @@ export const achievements: Achievement[] = [
     logo: "/logos/devweb3.png",
     accent: "#d6a44b",
     aksara: "ꦮ",
-    span: "lg:col-span-3",
-    height: "min-h-[21rem] lg:min-h-[23rem]",
   },
 ];
 
